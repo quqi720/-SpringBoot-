@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.infoagg.mapper.InfoMapper">
+
+    <resultMap id="InfoResultMap" type="com.infoagg.entity.Info">
+        <id column="id" property="id"/>
+        <result column="source_id" property="sourceId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="summary" property="summary"/>
+        <result column="url" property="url"/>
+        <result column="url_hash" property="urlHash"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="deadline" property="deadline"/>
+        <result column="tags" property="tags" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="favorite_count" property="favoriteCount"/>
+        <result column="is_top" property="isTop"/>
+        <result column="status" property="status"/>
+        <result column="crawl_time" property="crawlTime"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+        <association property="source" javaType="com.infoagg.entity.InfoSource">
+            <id column="source_id" property="id"/>
+            <result column="source_name" property="name"/>
+            <result column="source_icon" property="icon"/>
+            <result column="source_category" property="category"/>
+        </association>
+    </resultMap>
+
+    <select id="selectByUrlHash" resultType="com.infoagg.entity.Info">
+        SELECT * FROM info WHERE url_hash = #{urlHash} AND deleted = 0
+    </select>
+
+    <select id="selectInfoPage" resultMap="InfoResultMap">
+        SELECT i.*, s.name as source_name, s.icon as source_icon, s.category as source_category
+        FROM info i
+        LEFT JOIN info_source s ON i.source_id = s.id
+        WHERE i.deleted = 0 AND i.status = 1
+        <if test="sourceId != null">
+            AND i.source_id = #{sourceId}
+        </if>
+        <if test="category != null and category != ''">
+            AND s.category = #{category}
+        </if>
+        <if test="tag != null and tag != ''">
+            AND JSON_CONTAINS(i.tags, JSON_QUOTE(#{tag}))
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (i.title LIKE CONCAT('%', #{keyword}, '%') OR i.content LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="startTime != null and startTime != ''">
+            <![CDATA[AND i.publish_time >= #{startTime}]]>
+        </if>
+        <if test="endTime != null and endTime != ''">
+            <![CDATA[AND i.publish_time <= #{endTime}]]>
+        </if>
+        ORDER BY i.is_top DESC, i.publish_time DESC
+    </select>
+
+    <select id="selectSubscribedInfoPage" resultMap="InfoResultMap">
+        SELECT i.*, s.name as source_name, s.icon as source_icon, s.category as source_category
+        FROM info i
+        LEFT JOIN info_source s ON i.source_id = s.id
+        INNER JOIN user_subscription us ON us.source_id = i.source_id AND us.user_id = #{userId}
+        WHERE i.deleted = 0 AND i.status = 1
+        <if test="category != null and category != ''">
+            AND s.category = #{category}
+        </if>
+        <if test="tag != null and tag != ''">
+            AND JSON_CONTAINS(i.tags, JSON_QUOTE(#{tag}))
+        </if>
+        ORDER BY i.is_top DESC, i.publish_time DESC
+    </select>
+
+    <select id="selectRecommendByTags" resultMap="InfoResultMap">
+        SELECT i.*, s.name as source_name, s.icon as source_icon, s.category as source_category
+        FROM info i
+        LEFT JOIN info_source s ON i.source_id = s.id
+        WHERE i.deleted = 0 AND i.status = 1
+        <if test="excludeId != null">
+            AND i.id != #{excludeId}
+        </if>
+        <if test="tags != null and tags.size() > 0">
+            AND (
+            <foreach collection="tags" item="tag" separator=" OR ">
+                JSON_CONTAINS(i.tags, JSON_QUOTE(#{tag}))
+            </foreach>
+            )
+        </if>
+        ORDER BY i.view_count DESC, i.publish_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="fullTextSearch" resultMap="InfoResultMap">
+        SELECT i.*, s.name as source_name, s.icon as source_icon, s.category as source_category,
+               MATCH(i.title, i.content) AGAINST(#{keyword} IN NATURAL LANGUAGE MODE) as relevance
+        FROM info i
+        LEFT JOIN info_source s ON i.source_id = s.id
+        WHERE i.deleted = 0 AND i.status = 1
+        AND MATCH(i.title, i.content) AGAINST(#{keyword} IN NATURAL LANGUAGE MODE)
+        ORDER BY relevance DESC, i.publish_time DESC
+    </select>
+
+    <update id="incrementViewCount">
+        UPDATE info SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="incrementFavoriteCount">
+        UPDATE info SET favorite_count = favorite_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decrementFavoriteCount">
+        UPDATE info SET favorite_count = GREATEST(favorite_count - 1, 0) WHERE id = #{id}
+    </update>
+
+    <select id="selectUserFavorites" resultMap="InfoResultMap">
+        SELECT i.*, s.name as source_name, s.icon as source_icon, s.category as source_category
+        FROM info i
+        LEFT JOIN info_source s ON i.source_id = s.id
+        INNER JOIN user_favorite uf ON uf.info_id = i.id AND uf.user_id = #{userId}
+        WHERE i.deleted = 0 AND i.status = 1
+        ORDER BY uf.created_time DESC
+    </select>
+
+</mapper>

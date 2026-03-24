@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.infoagg.mapper.ReminderMapper">
+
+    <resultMap id="ReminderResultMap" type="com.infoagg.entity.Reminder">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="info_id" property="infoId"/>
+        <result column="remind_time" property="remindTime"/>
+        <result column="remind_type" property="remindType"/>
+        <result column="remark" property="remark"/>
+        <result column="status" property="status"/>
+        <result column="sent_time" property="sentTime"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+        <association property="info" javaType="com.infoagg.entity.Info">
+            <id column="info_id" property="id"/>
+            <result column="info_title" property="title"/>
+            <result column="info_url" property="url"/>
+            <result column="info_deadline" property="deadline"/>
+        </association>
+    </resultMap>
+
+    <select id="selectByUserAndInfo" resultType="com.infoagg.entity.Reminder">
+        SELECT * FROM reminder 
+        WHERE user_id = #{userId} AND info_id = #{infoId} AND deleted = 0
+        ORDER BY created_time DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectByUserIdWithInfo" resultMap="ReminderResultMap">
+        SELECT r.*, i.title as info_title, i.url as info_url, i.deadline as info_deadline
+        FROM reminder r
+        LEFT JOIN info i ON r.info_id = i.id
+        WHERE r.user_id = #{userId} AND r.deleted = 0
+        ORDER BY r.remind_time ASC
+    </select>
+
+    <select id="selectPendingReminders" resultMap="ReminderResultMap">
+        SELECT r.*, i.title as info_title, i.url as info_url, i.deadline as info_deadline
+        FROM reminder r
+        LEFT JOIN info i ON r.info_id = i.id
+        WHERE r.deleted = 0 
+        AND r.status = 0 
+        <![CDATA[AND r.remind_time <= #{currentTime}]]>
+        ORDER BY r.remind_time ASC
+    </select>
+
+    <select id="selectCalendarReminders" resultMap="ReminderResultMap">
+        SELECT r.*, i.title as info_title, i.url as info_url, i.deadline as info_deadline
+        FROM reminder r
+        LEFT JOIN info i ON r.info_id = i.id
+        WHERE r.user_id = #{userId} AND r.deleted = 0
+        <![CDATA[AND r.remind_time >= #{startDate} AND r.remind_time <= #{endDate}]]>
+        ORDER BY r.remind_time ASC
+    </select>
+
+</mapper>

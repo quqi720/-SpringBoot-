@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.infoagg.mapper.UserFavoriteMapper">
+
+    <resultMap id="BaseResultMap" type="com.infoagg.entity.UserFavorite">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="info_id" property="infoId"/>
+        <result column="created_time" property="createdTime"/>
+    </resultMap>
+
+    <!-- 查询用户是否收藏某信息 -->
+    <select id="selectByUserAndInfo" resultMap="BaseResultMap">
+        SELECT * FROM user_favorite 
+        WHERE user_id = #{userId} 
+        AND info_id = #{infoId}
+        LIMIT 1
+    </select>
+
+    <!-- 分页查询用户收藏列表（包含信息） -->
+    <select id="selectByUserIdWithInfo" resultMap="BaseResultMap">
+        SELECT uf.* FROM user_favorite uf
+        WHERE uf.user_id = #{userId}
+        ORDER BY uf.created_time DESC
+    </select>
+
+    <!-- 搜索用户收藏的笔记 -->
+    <select id="searchNotes" resultMap="BaseResultMap">
+        SELECT uf.* FROM user_favorite uf
+        WHERE uf.user_id = #{userId}
+        <!-- 暂时不实现搜索功能，返回空结果 -->
+        AND 1 = 0
+    </select>
+
+</mapper>

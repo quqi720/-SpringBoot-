@@ -1,0 +1,646 @@
+/* Element Plus 主题变量自定义 */
+
+// 主色调
+$--color-primary: #409EFF;
+$--color-success: #67C23A;
+$--color-warning: #E6A23C;
+$--color-danger: #F56C6C;
+$--color-info: #909399;
+
+// 文字颜色
+$--color-text-primary: #303133;
+$--color-text-regular: #606266;
+$--color-text-secondary: #909399;
+$--color-text-placeholder: #C0C4CC;
+
+// 边框颜色
+$--border-color-base: #DCDFE6;
+$--border-color-light: #E4E7ED;
+$--border-color-lighter: #EBEEF5;
+$--border-color-extra-light: #F2F6FC;
+
+// 背景颜色
+$--background-color-base: #F5F7FA;
+
+// 边框圆角
+$--border-radius-base: 4px;
+$--border-radius-small: 2px;
+$--border-radius-round: 20px;
+$--border-radius-circle: 100%;
+
+// 阴影
+$--box-shadow-base: 0 2px 4px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .04);
+$--box-shadow-light: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+
+// 字体
+$--font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+$--font-size-base: 14px;
+$--font-size-small: 13px;
+$--font-size-large: 18px;
+
+// 间距
+$--spacing-base: 8px;
+$--spacing-small: 4px;
+$--spacing-large: 12px;
+$--spacing-xl: 16px;
+$--spacing-xxl: 24px;
+
+// 按钮
+$--button-font-weight: 500;
+$--button-border-radius: $--border-radius-base;
+$--button-padding-vertical: 12px;
+$--button-padding-horizontal: 20px;
+
+// 输入框
+$--input-border-radius: $--border-radius-base;
+$--input-height: 40px;
+
+// 卡片
+$--card-border-radius: $--border-radius-base;
+$--card-padding: 20px;
+
+// 表格
+$--table-border-color: $--border-color-light;
+$--table-header-background: $--background-color-base;
+
+// 菜单
+$--menu-item-height: 56px;
+$--menu-background-color: #304156;
+$--menu-text-color: #bfcbd9;
+$--menu-active-text-color: $--color-primary;
+
+// 标签页
+$--tabs-header-height: 40px;
+$--tabs-border-line: 1px solid #e4e7ed;
+
+// 对话框
+$--dialog-border-radius: $--border-radius-base;
+$--dialog-padding-primary: 20px;
+
+// 消息框
+$--messagebox-border-radius: $--border-radius-base;
+
+// 加载
+$--loading-spinner-size: 42px;
+$--loading-fullscreen-spinner-size: 50px;
+
+// 进度条
+$--progress-border-radius: 100px;
+$--progress-text-color: $--color-text-regular;
+
+// 分页
+$--pagination-border-radius: 3px;
+$--pagination-button-color: $--color-text-regular;
+
+// 步骤条
+$--steps-border-color: $--border-color-light;
+$--steps-finish-color: $--color-primary;
+
+// 时间线
+$--timeline-node-size-normal: 12px;
+$--timeline-node-color: $--border-color-light;
+
+// 树
+$--tree-node-hover-background-color: $--background-color-base;
+
+// 下拉菜单
+$--dropdown-menu-box-shadow: $--box-shadow-light;
+$--dropdown-menuItem-hover-fill: $--background-color-base;
+
+// 选择器
+$--select-option-height: 34px;
+$--select-option-hover-background: $--background-color-base;
+
+// 级联选择器
+$--cascader-menu-width: 180px;
+$--cascader-menu-height: 200px;
+
+// 滑块
+$--slider-height: 6px;
+$--slider-button-size: 20px;
+
+// 开关
+$--switch-height: 22px;
+
+// 评分
+$--rate-icon-size: 20px;
+
+// 颜色选择器
+$--colorpicker-slider-size: 12px;
+
+// 穿梭框
+$--transfer-border-color: $--border-color-light;
+
+// 上传
+$--upload-border-color: $--border-color-light;
+
+// 富文本编辑器
+$--editor-border-color: $--border-color-light;
+
+// 日历
+$--calendar-selected-background-color: $--color-primary;
+
+// 图像
+$--image-preview-index-text-color: #fff;
+
+// 骨架屏
+$--skeleton-color: $--background-color-base;
+$--skeleton-to-color: $--border-color-lighter;
+
+// 回到顶部
+$--backtop-background-color: $--color-text-regular;
+$--backtop-hover-background-color: $--color-text-secondary;
+
+// 无限滚动
+$--infinite-scroll-loading-color: $--color-primary;
+
+// 分割线
+$--divider-text-color: $--color-text-regular;
+$--divider-border-color: $--border-color-base;
+
+// 文字提示
+$--tooltip-fill: $--color-text-primary;
+$--tooltip-color: #fff;
+
+// 弹出框
+$--popover-border-color: $--border-color-light;
+
+// 折叠面板
+$--collapse-header-height: 48px;
+$--collapse-border-color: $--border-color-light;
+
+// 轮播图
+$--carousel-arrow-size: 36px;
+$--carousel-arrow-background: rgba(31, 45, 61, 0.11);
+
+// 走马灯
+$--carousel-indicator-width: 30px;
+$--carousel-indicator-height: 2px;
+
+// 滚动条
+$--scrollbar-background-color: rgba(144, 147, 153, 0.3);
+$--scrollbar-hover-background-color: rgba(144, 147, 153, 0.5);
+
+// 气泡确认框
+$--popconfirm-primary-button-color: $--color-primary;
+
+// 空状态
+$--empty-padding: 40px 0;
+$--empty-image-width: 160px;
+
+// 结果页
+$--result-padding: 40px 30px;
+$--result-icon-font-size: 64px;
+
+// 描述列表
+$--descriptions-title-margin-bottom: 20px;
+$--descriptions-item-label-color: $--color-text-secondary;
+
+// 页头
+$--page-header-padding: 24px;
+$--page-header-content-padding-top: 16px;
+
+// 统计数值
+$--statistic-title-font-size: $--font-size-base;
+$--statistic-content-font-size: 24px;
+
+// 锚点
+$--anchor-border-width: 2px;
+$--anchor-border-color: $--border-color-light;
+
+// 时间选择器
+$--time-panel-border-color: $--border-color-light;
+
+// 日期选择器
+$--datepicker-border-color: $--border-color-light;
+
+// 颜色选择器面板
+$--colorpicker-panel-border-color: $--border-color-light;
+
+// 级联面板
+$--cascader-panel-border-color: $--border-color-light;
+
+// 选择器面板
+$--select-panel-border-color: $--border-color-light;
+
+// 树选择器面板
+$--tree-select-panel-border-color: $--border-color-light;
+
+// 自动完成面板
+$--autocomplete-panel-border-color: $--border-color-light;
+
+// 下拉面板
+$--dropdown-panel-border-color: $--border-color-light;
+
+// 菜单面板
+$--menu-panel-border-color: $--border-color-light;
+
+// 消息面板
+$--message-panel-border-color: $--border-color-light;
+
+// 通知面板
+$--notification-panel-border-color: $--border-color-light;
+
+// 弹出面板
+$--popup-panel-border-color: $--border-color-light;
+
+// 工具提示面板
+$--tooltip-panel-border-color: $--border-color-light;
+
+// 弹出框面板
+$--popover-panel-border-color: $--border-color-light;
+
+// 模态框面板
+$--modal-panel-border-color: $--border-color-light;
+
+// 抽屉面板
+$--drawer-panel-border-color: $--border-color-light;
+
+// 标签页面板
+$--tabs-panel-border-color: $--border-color-light;
+
+// 步骤条面板
+$--steps-panel-border-color: $--border-color-light;
+
+// 时间线面板
+$--timeline-panel-border-color: $--border-color-light;
+
+// 树面板
+$--tree-panel-border-color: $--border-color-light;
+
+// 级联树面板
+$--cascader-tree-panel-border-color: $--border-color-light;
+
+// 选择树面板
+$--select-tree-panel-border-color: $--border-color-light;
+
+// 自动完成树面板
+$--autocomplete-tree-panel-border-color: $--border-color-light;
+
+// 下拉树面板
+$--dropdown-tree-panel-border-color: $--border-color-light;
+
+// 菜单树面板
+$--menu-tree-panel-border-color: $--border-color-light;
+
+// 消息树面板
+$--message-tree-panel-border-color: $--border-color-light;
+
+// 通知树面板
+$--notification-tree-panel-border-color: $--border-color-light;
+
+// 弹出树面板
+$--popup-tree-panel-border-color: $--border-color-light;
+
+// 工具提示树面板
+$--tooltip-tree-panel-border-color: $--border-color-light;
+
+// 弹出框树面板
+$--popover-tree-panel-border-color: $--border-color-light;
+
+// 模态框树面板
+$--modal-tree-panel-border-color: $--border-color-light;
+
+// 抽屉树面板
+$--drawer-tree-panel-border-color: $--border-color-light;
+
+// 标签页树面板
+$--tabs-tree-panel-border-color: $--border-color-light;
+
+// 步骤条树面板
+$--steps-tree-panel-border-color: $--border-color-light;
+
+// 时间线树面板
+$--timeline-tree-panel-border-color: $--border-color-light;
+
+// 自定义 Element Plus 组件样式
+:root {
+  // 覆盖 Element Plus 默认变量
+  --el-color-primary: #{$--color-primary};
+  --el-color-success: #{$--color-success};
+  --el-color-warning: #{$--color-warning};
+  --el-color-danger: #{$--color-danger};
+  --el-color-info: #{$--color-info};
+  
+  --el-font-family: #{$--font-family};
+  --el-font-size-base: #{$--font-size-base};
+  
+  --el-border-radius-base: #{$--border-radius-base};
+  --el-border-radius-small: #{$--border-radius-small};
+  --el-border-radius-round: #{$--border-radius-round};
+  
+  --el-box-shadow-base: #{$--box-shadow-base};
+  --el-box-shadow-light: #{$--box-shadow-light};
+}
+
+// 自定义组件样式
+.el-button {
+  font-weight: $--button-font-weight;
+  
+  &.is-round {
+    border-radius: $--border-radius-round;
+  }
+}
+
+.el-input {
+  .el-input__inner {
+    border-radius: $--input-border-radius;
+  }
+}
+
+.el-card {
+  border-radius: $--card-border-radius;
+  
+  &.is-always-shadow {
+    box-shadow: $--box-shadow-light;
+  }
+}
+
+.el-table {
+  border-radius: $--border-radius-base;
+  overflow: hidden;
+  
+  th {
+    background-color: $--table-header-background;
+    font-weight: 600;
+  }
+}
+
+.el-menu {
+  background-color: $--menu-background-color;
+  
+  .el-menu-item {
+    color: $--menu-text-color;
+    height: $--menu-item-height;
+    
+    &.is-active {
+      color: $--menu-active-text-color;
+    }
+  }
+}
+
+.el-dialog {
+  border-radius: $--dialog-border-radius;
+  
+  .el-dialog__header {
+    padding: $--dialog-padding-primary;
+  }
+  
+  .el-dialog__body {
+    padding: $--dialog-padding-primary;
+  }
+}
+
+.el-message-box {
+  border-radius: $--messagebox-border-radius;
+}
+
+.el-loading-spinner {
+  .path {
+    stroke: $--color-primary;
+  }
+}
+
+.el-progress {
+  &__text {
+    color: $--progress-text-color;
+  }
+}
+
+.el-pagination {
+  .btn-prev,
+  .btn-next,
+  .number {
+    border-radius: $--pagination-border-radius;
+  }
+}
+
+.el-steps {
+  .el-step__head {
+    &.is-process {
+      color: $--color-primary;
+      border-color: $--color-primary;
+    }
+    
+    &.is-finish {
+      color: $--steps-finish-color;
+      border-color: $--steps-finish-color;
+    }
+  }
+}
+
+.el-timeline {
+  .el-timeline-item__node {
+    background-color: $--timeline-node-color;
+  }
+}
+
+.el-tree {
+  .el-tree-node {
+    &:hover {
+      background-color: $--tree-node-hover-background-color;
+    }
+  }
+}
+
+.el-dropdown-menu {
+  box-shadow: $--dropdown-menu-box-shadow;
+  
+  .el-dropdown-menu__item {
+    &:hover {
+      background-color: $--dropdown-menuItem-hover-fill;
+    }
+  }
+}
+
+.el-select-dropdown {
+  .el-select-dropdown__item {
+    height: $--select-option-height;
+    
+    &:hover {
+      background-color: $--select-option-hover-background;
+    }
+  }
+}
+
+.el-cascader-menu {
+  width: $--cascader-menu-width;
+  height: $--cascader-menu-height;
+}
+
+.el-slider {
+  .el-slider__bar {
+    height: $--slider-height;
+  }
+  
+  .el-slider__button {
+    width: $--slider-button-size;
+    height: $--slider-button-size;
+  }
+}
+
+.el-switch {
+  height: $--switch-height;
+}
+
+.el-rate {
+  .el-rate__icon {
+    font-size: $--rate-icon-size;
+  }
+}
+
+.el-color-picker {
+  .el-color-picker__trigger {
+    border-radius: $--border-radius-base;
+  }
+}
+
+.el-transfer {
+  border: 1px solid $--transfer-border-color;
+  border-radius: $--border-radius-base;
+}
+
+.el-upload {
+  border: 1px dashed $--upload-border-color;
+  border-radius: $--border-radius-base;
+}
+
+.el-editor {
+  border: 1px solid $--editor-border-color;
+  border-radius: $--border-radius-base;
+}
+
+.el-calendar {
+  .el-calendar-day {
+    &.is-selected {
+      background-color: $--calendar-selected-background-color;
+    }
+  }
+}
+
+.el-image-viewer {
+  .el-image-viewer__index {
+    color: $--image-preview-index-text-color;
+  }
+}
+
+.el-skeleton {
+  .el-skeleton__item {
+    background: linear-gradient(90deg, $--skeleton-color 25%, $--skeleton-to-color 37%, $--skeleton-color 63%);
+  }
+}
+
+.el-backtop {
+  background-color: $--backtop-background-color;
+  
+  &:hover {
+    background-color: $--backtop-hover-background-color;
+  }
+}
+
+.el-infinite-scroll {
+  .el-infinite-scroll__loading {
+    color: $--infinite-scroll-loading-color;
+  }
+}
+
+.el-divider {
+  &__text {
+    color: $--divider-text-color;
+  }
+}
+
+.el-tooltip {
+  &__popper {
+    background: $--tooltip-fill;
+    color: $--tooltip-color;
+  }
+}
+
+.el-popover {
+  border-color: $--popover-border-color;
+}
+
+.el-collapse {
+  border: 1px solid $--collapse-border-color;
+  border-radius: $--border-radius-base;
+  
+  .el-collapse-item__header {
+    height: $--collapse-header-height;
+  }
+}
+
+.el-carousel {
+  .el-carousel__arrow {
+    width: $--carousel-arrow-size;
+    height: $--carousel-arrow-size;
+    background-color: $--carousel-arrow-background;
+  }
+  
+  .el-carousel__indicator {
+    width: $--carousel-indicator-width;
+    height: $--carousel-indicator-height;
+  }
+}
+
+.el-scrollbar {
+  &__thumb {
+    background-color: $--scrollbar-background-color;
+    
+    &:hover {
+      background-color: $--scrollbar-hover-background-color;
+    }
+  }
+}
+
+.el-popconfirm {
+  .el-popconfirm__action {
+    .el-button--primary {
+      color: $--popconfirm-primary-button-color;
+    }
+  }
+}
+
+.el-empty {
+  padding: $--empty-padding;
+  
+  .el-empty__image {
+    width: $--empty-image-width;
+  }
+}
+
+.el-result {
+  padding: $--result-padding;
+  
+  .el-result__icon {
+    font-size: $--result-icon-font-size;
+  }
+}
+
+.el-descriptions {
+  .el-descriptions__title {
+    margin-bottom: $--descriptions-title-margin-bottom;
+  }
+  
+  .el-descriptions__label {
+    color: $--descriptions-item-label-color;
+  }
+}
+
+.el-page-header {
+  padding: $--page-header-padding;
+  
+  .el-page-header__content {
+    padding-top: $--page-header-content-padding-top;
+  }
+}
+
+.el-statistic {
+  .el-statistic__title {
+    font-size: $--statistic-title-font-size;
+  }
+  
+  .el-statistic__content {
+    font-size: $--statistic-content-font-size;
+  }
+}

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.infoagg.mapper.InfoSourceMapper">
+
+    <!-- 查询需要抓取的信息源 -->
+    <select id="selectNeedCrawl" resultType="com.infoagg.entity.InfoSource">
+        SELECT *
+        FROM info_source
+        WHERE deleted = 0
+          AND status = 1
+          AND (
+            last_crawl_time IS NULL
+            OR DATE_ADD(last_crawl_time, INTERVAL crawl_interval MINUTE) &lt;= #{currentTime}
+          )
+        ORDER BY last_crawl_time IS NULL DESC, last_crawl_time ASC
+    </select>
+
+    <!-- 更新最后抓取时间 -->
+    <update id="updateLastCrawlTime">
+        UPDATE info_source
+        SET last_crawl_time = #{lastCrawlTime},
+            updated_time = NOW()
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <!-- 按分类统计信息源数量 -->
+    <select id="selectByCategory" resultType="com.infoagg.entity.InfoSource">
+        SELECT *
+        FROM info_source
+        WHERE deleted = 0
+          AND status = 1
+          AND category = #{category}
+        ORDER BY created_time DESC
+    </select>
+
+</mapper>

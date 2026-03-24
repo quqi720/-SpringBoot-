@@ -1,0 +1,291 @@
+-- 创建数据库
+CREATE DATABASE IF NOT EXISTS info_aggregation DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+USE info_aggregation;
+
+-- 用户表
+CREATE TABLE IF NOT EXISTS `user` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '用户ID',
+    `username` VARCHAR(50) NOT NULL COMMENT '用户名',
+    `password` VARCHAR(255) NOT NULL COMMENT '密码(BCrypt加密)',
+    `nickname` VARCHAR(50) COMMENT '昵称',
+    `email` VARCHAR(100) COMMENT '邮箱',
+    `phone` VARCHAR(20) COMMENT '手机号',
+    `avatar` VARCHAR(500) COMMENT '头像URL',
+    `role` TINYINT DEFAULT 0 COMMENT '角色: 0-普通用户, 1-管理员',
+    `status` TINYINT DEFAULT 1 COMMENT '状态: 0-禁用, 1-正常',
+    `wechat_openid` VARCHAR(100) COMMENT '微信OpenID',
+    `wechat_unionid` VARCHAR(100) COMMENT '微信UnionID',
+    `last_login_time` DATETIME COMMENT '最后登录时间',
+    `last_login_ip` VARCHAR(50) COMMENT '最后登录IP',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `deleted` TINYINT DEFAULT 0 COMMENT '逻辑删除: 0-未删除, 1-已删除',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_username` (`username`),
+    UNIQUE KEY `uk_email` (`email`),
+    UNIQUE KEY `uk_phone` (`phone`),
+    KEY `idx_status` (`status`),
+    KEY `idx_role` (`role`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
+
+-- 信息源表
+CREATE TABLE IF NOT EXISTS `info_source` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '信息源ID',
+    `name` VARCHAR(100) NOT NULL COMMENT '信息源名称',
+    `url` VARCHAR(500) NOT NULL COMMENT '信息源URL',
+    `icon` VARCHAR(500) COMMENT '图标URL',
+    `description` VARCHAR(500) COMMENT '描述',
+    `category` VARCHAR(50) NOT NULL COMMENT '分类: competition/recruitment/notice',
+    `crawl_frequency` INT DEFAULT 3600 COMMENT '抓取频率(秒)',
+    `last_crawl_time` DATETIME COMMENT '最后抓取时间',
+    `status` TINYINT DEFAULT 1 COMMENT '状态: 0-禁用, 1-正常',
+    `title_selector` VARCHAR(500) COMMENT '标题选择器(CSS/XPath)',
+    `content_selector` VARCHAR(500) COMMENT '内容选择器(CSS/XPath)',
+    `time_selector` VARCHAR(500) COMMENT '时间选择器(CSS/XPath)',
+    `link_selector` VARCHAR(500) COMMENT '链接选择器(CSS/XPath)',
+    `list_selector` VARCHAR(500) COMMENT '列表项选择器(CSS/XPath)',
+    `pagination_selector` VARCHAR(500) COMMENT '分页选择器(CSS/XPath)',
+    `selector_type` VARCHAR(10) DEFAULT 'css' COMMENT '选择器类型: css/xpath',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `deleted` TINYINT DEFAULT 0 COMMENT '逻辑删除: 0-未删除, 1-已删除',
+    PRIMARY KEY (`id`),
+    KEY `idx_category` (`category`),
+    KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='信息源表';
+
+-- 信息表
+CREATE TABLE IF NOT EXISTS `info` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '信息ID',
+    `source_id` BIGINT NOT NULL COMMENT '信息源ID',
+    `title` VARCHAR(500) NOT NULL COMMENT '标题',
+    `content` LONGTEXT COMMENT '内容',
+    `summary` VARCHAR(500) COMMENT '摘要',
+    `url` VARCHAR(1000) NOT NULL COMMENT '原文链接',
+    `url_hash` VARCHAR(64) NOT NULL COMMENT 'URL哈希(用于去重)',
+    `publish_time` DATETIME COMMENT '发布时间',
+    `deadline` DATETIME COMMENT '截止时间',
+    `tags` JSON COMMENT '标签(JSON数组)',
+    `view_count` INT DEFAULT 0 COMMENT '浏览量',
+    `favorite_count` INT DEFAULT 0 COMMENT '收藏数',
+    `is_top` TINYINT DEFAULT 0 COMMENT '是否置顶: 0-否, 1-是',
+    `status` TINYINT DEFAULT 1 COMMENT '状态: 0-隐藏, 1-正常',
+    `crawl_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '抓取时间',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `deleted` TINYINT DEFAULT 0 COMMENT '逻辑删除: 0-未删除, 1-已删除',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_url_hash` (`url_hash`),
+    KEY `idx_source_id` (`source_id`),
+    KEY `idx_publish_time` (`publish_time`),
+    KEY `idx_deadline` (`deadline`),
+    KEY `idx_status` (`status`),
+    FULLTEXT KEY `ft_title_content` (`title`, `content`) WITH PARSER ngram
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='信息表';
+
+-- 用户订阅表
+CREATE TABLE IF NOT EXISTS `user_subscription` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '订阅ID',
+    `user_id` BIGINT NOT NULL COMMENT '用户ID',
+    `source_id` BIGINT NOT NULL COMMENT '信息源ID',
+    `group_id` BIGINT COMMENT '分组ID',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_user_source` (`user_id`, `source_id`),
+    KEY `idx_user_id` (`user_id`),
+    KEY `idx_source_id` (`source_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户订阅表';
+
+-- 用户分组表
+CREATE TABLE IF NOT EXISTS `user_group` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '分组ID',
+    `user_id` BIGINT NOT NULL COMMENT '用户ID',
+    `name` VARCHAR(50) NOT NULL COMMENT '分组名称',
+    `sort_order` INT DEFAULT 0 COMMENT '排序',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户分组表';
+
+-- 用户收藏表
+CREATE TABLE IF NOT EXISTS `user_favorite` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '收藏ID',
+    `user_id` BIGINT NOT NULL COMMENT '用户ID',
+    `info_id` BIGINT NOT NULL COMMENT '信息ID',
+    `tags` JSON COMMENT '私人标签(JSON数组)',
+    `note` TEXT COMMENT '笔记',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_user_info` (`user_id`, `info_id`),
+    KEY `idx_user_id` (`user_id`),
+    KEY `idx_info_id` (`info_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户收藏表';
+
+-- 浏览历史表
+CREATE TABLE IF NOT EXISTS `browse_history` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '历史ID',
+    `user_id` BIGINT NOT NULL COMMENT '用户ID',
+    `info_id` BIGINT NOT NULL COMMENT '信息ID',
+    `browse_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '浏览时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_user_id` (`user_id`),
+    KEY `idx_info_id` (`info_id`),
+    KEY `idx_browse_time` (`browse_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='浏览历史表';
+
+-- 提醒表
+CREATE TABLE IF NOT EXISTS `reminder` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '提醒ID',
+    `user_id` BIGINT NOT NULL COMMENT '用户ID',
+    `info_id` BIGINT NOT NULL COMMENT '信息ID',
+    `remind_time` DATETIME NOT NULL COMMENT '提醒时间',
+    `advance_days` INT DEFAULT 1 COMMENT '提前天数',
+    `remind_type` VARCHAR(50) DEFAULT 'site' COMMENT '提醒方式: site/email/wechat',
+    `status` TINYINT DEFAULT 0 COMMENT '状态: 0-未发送, 1-已发送, 2-已取消',
+    `sent_time` DATETIME COMMENT '发送时间',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_user_id` (`user_id`),
+    KEY `idx_info_id` (`info_id`),
+    KEY `idx_remind_time` (`remind_time`),
+    KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='提醒表';
+
+-- 站内消息表
+CREATE TABLE IF NOT EXISTS `notification` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '消息ID',
+    `user_id` BIGINT NOT NULL COMMENT '用户ID',
+    `title` VARCHAR(200) NOT NULL COMMENT '标题',
+    `content` TEXT COMMENT '内容',
+    `type` VARCHAR(50) DEFAULT 'reminder' COMMENT '类型: reminder/system',
+    `related_id` BIGINT COMMENT '关联ID',
+    `is_read` TINYINT DEFAULT 0 COMMENT '是否已读: 0-未读, 1-已读',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_user_id` (`user_id`),
+    KEY `idx_is_read` (`is_read`),
+    KEY `idx_created_time` (`created_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='站内消息表';
+
+-- 标签表
+CREATE TABLE IF NOT EXISTS `tag` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '标签ID',
+    `name` VARCHAR(50) NOT NULL COMMENT '标签名称',
+    `category` VARCHAR(50) COMMENT '分类',
+    `color` VARCHAR(20) COMMENT '颜色',
+    `sort_order` INT DEFAULT 0 COMMENT '排序',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='标签表';
+
+-- 关键词规则表(用于自动分类)
+CREATE TABLE IF NOT EXISTS `keyword_rule` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '规则ID',
+    `keyword` VARCHAR(100) NOT NULL COMMENT '关键词',
+    `tag_id` BIGINT NOT NULL COMMENT '标签ID',
+    `priority` INT DEFAULT 0 COMMENT '优先级',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_keyword` (`keyword`),
+    KEY `idx_tag_id` (`tag_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='关键词规则表';
+
+-- 爬虫日志表
+CREATE TABLE IF NOT EXISTS `crawl_log` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '日志ID',
+    `source_id` BIGINT NOT NULL COMMENT '信息源ID',
+    `start_time` DATETIME NOT NULL COMMENT '开始时间',
+    `end_time` DATETIME COMMENT '结束时间',
+    `total_count` INT DEFAULT 0 COMMENT '抓取总数',
+    `success_count` INT DEFAULT 0 COMMENT '成功数',
+    `fail_count` INT DEFAULT 0 COMMENT '失败数',
+    `status` TINYINT DEFAULT 0 COMMENT '状态: 0-进行中, 1-成功, 2-失败',
+    `error_message` TEXT COMMENT '错误信息',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_source_id` (`source_id`),
+    KEY `idx_start_time` (`start_time`),
+    KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='爬虫日志表';
+
+-- 操作日志表
+CREATE TABLE IF NOT EXISTS `operation_log` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '日志ID',
+    `user_id` BIGINT COMMENT '用户ID',
+    `username` VARCHAR(50) COMMENT '用户名',
+    `operation` VARCHAR(100) NOT NULL COMMENT '操作',
+    `method` VARCHAR(200) COMMENT '方法',
+    `params` TEXT COMMENT '参数',
+    `ip` VARCHAR(50) COMMENT 'IP地址',
+    `status` TINYINT DEFAULT 1 COMMENT '状态: 0-失败, 1-成功',
+    `error_message` TEXT COMMENT '错误信息',
+    `execution_time` BIGINT COMMENT '执行时间(毫秒)',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_user_id` (`user_id`),
+    KEY `idx_operation` (`operation`),
+    KEY `idx_created_time` (`created_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='操作日志表';
+
+-- 系统配置表
+CREATE TABLE IF NOT EXISTS `system_config` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '配置ID',
+    `config_key` VARCHAR(100) NOT NULL COMMENT '配置键',
+    `config_value` TEXT COMMENT '配置值',
+    `description` VARCHAR(500) COMMENT '描述',
+    `created_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_config_key` (`config_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='系统配置表';
+
+-- 初始化管理员账号
+INSERT INTO `user` (`username`, `password`, `nickname`, `email`, `role`, `status`) VALUES
+('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '系统管理员', 'admin@example.com', 1, 1);
+-- 密码为: admin123
+
+-- 初始化标签
+INSERT INTO `tag` (`name`, `category`, `color`, `sort_order`) VALUES
+('竞赛', 'competition', '#409EFF', 1),
+('招聘', 'recruitment', '#67C23A', 2),
+('通知', 'notice', '#E6A23C', 3),
+('实习', 'recruitment', '#F56C6C', 4),
+('讲座', 'notice', '#909399', 5),
+('考试', 'notice', '#ff6b6b', 6),
+('国家级', 'level', '#9b59b6', 7),
+('省级', 'level', '#3498db', 8),
+('校级', 'level', '#1abc9c', 9),
+('热门', 'status', '#e74c3c', 10);
+
+-- 初始化关键词规则
+INSERT INTO `keyword_rule` (`keyword`, `tag_id`, `priority`) VALUES
+('竞赛', 1, 10),
+('比赛', 1, 10),
+('大赛', 1, 10),
+('招聘', 2, 10),
+('招聘会', 2, 10),
+('校招', 2, 10),
+('通知', 3, 5),
+('公告', 3, 5),
+('实习', 4, 10),
+('实习生', 4, 10),
+('讲座', 5, 10),
+('报告会', 5, 10),
+('考试', 6, 10),
+('期末', 6, 8),
+('国家级', 7, 15),
+('全国', 7, 12),
+('省级', 8, 12),
+('校级', 9, 8);
+
+-- 初始化示例信息源
+INSERT INTO `info_source` (`name`, `url`, `icon`, `description`, `category`, `crawl_frequency`, `status`, `list_selector`, `title_selector`, `link_selector`, `time_selector`, `selector_type`) VALUES
+('赛氪网', 'https://www.saikr.com/', '/icons/saikr.png', '全国大学生竞赛信息平台', 'competition', 3600, 1, '.competition-list .item', '.title', 'a', '.time', 'css'),
+('我爱竞赛网', 'http://www.52jingsai.com/', '/icons/52jingsai.png', '竞赛信息聚合平台', 'competition', 3600, 1, '.post-list .post-item', '.post-title', 'a', '.post-date', 'css'),
+('牛客网招聘', 'https://www.nowcoder.com/jobs', '/icons/nowcoder.png', '互联网招聘与实习信息', 'recruitment', 7200, 1, '.job-list .job-item', '.job-title', 'a', '.job-time', 'css');
